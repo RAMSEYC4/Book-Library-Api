@@ -43,20 +43,20 @@ Base path: `/api/books` and `/api/users` <!-- TODO: confirm your actual mount pa
 
 | Method | Endpoint | Description | Auth required |
 |--------|----------|-------------|:-------------:|
-| `GET` | `/api/books` | Get all books | No |
-| `GET` | `/api/books/:id` | Get a single book | No |
-| `POST` | `/api/books` | Create a new book | ✅ Yes |
-| `PUT` | `/api/books/:id` | Replace a book (all fields) | ✅ Yes (owner only) |
-| `PATCH` | `/api/books/:id` | Update part of a book | ✅ Yes (owner only) |
-| `DELETE` | `/api/books/:id` | Delete a book | ✅ Yes (owner only) |
+| `GET` | `/books` | Get all books | No |
+| `GET` | `/books/:id` | Get a single book | No |
+| `POST` | `/books` | Create a new book | ✅ Yes |
+| `PUT` | `/books/:id` | Replace a book (all fields) | ✅ Yes (owner only) |
+| `PATCH` | `/books/:id` | Update part of a book | ✅ Yes (owner only) |
+| `DELETE` | `/books/:id` | Delete a book | ✅ Yes (owner only) |
 
 ### Users & Auth
 
 | Method | Endpoint | Description | Auth required |
 |--------|----------|-------------|:-------------:|
-| `POST` | `/api/users` | Register a new user | No |
-| `GET` | `/api/users` | List users (with their books) | No |
-| `POST` | `/api/login` | Log in, receive a JWT | No |
+| `POST` | `/users` | Register a new user | No |
+| `GET` |  `/users` | List users (with their books) | No |
+| `POST` | `/login` | Log in, receive a JWT | No |
 
 <!-- TODO: adjust if you added/removed any routes -->
 
@@ -190,6 +190,7 @@ Content-Type: application/json
 
 **Cedou Ramsey**
 - GitHub: [@RAMSEYC4](https://github.com/RAMSEYC4)
+- LinkedIn: [@linkedin](https://www.linkedin.com/in/cedou-matondo-423634356/)
 <!-- TODO: add LinkedIn / portfolio if you want -->
 
 ---
