@@ -29,11 +29,16 @@ userRouter.get("/:id", async (req, res, next) => {
   }
 });
 
+//post a new user (create a new user)
 userRouter.post("/", async (req, res, next) => {
   try {
     const { username, name, password } = req.body;
     const saltRound = 10;
-    const passwordHash = await bcrypt.hash(password, saltRound);
+    const cleanPassword = password.trim();
+    if (cleanPassword.length === 0 || cleanPassword.length <= 8) {
+      return res.status(400).json({ error: "insert a proper password" });
+    }
+    const passwordHash = await bcrypt.hash(cleanPassword, saltRound);
     const user = await User.create({
       username,
       name,

@@ -5,9 +5,22 @@ const userSchema = new mongoose.Schema({
     type: String,
     required: true,
     unique: true,
+    minLength: 2,
+    trim: true,
   },
-  name: String,
-  passwordHash: String,
+  name: {
+    type: String,
+    require: true,
+    unique: true,
+    minLength: 2,
+    trim: true,
+  },
+  passwordHash: {
+    type: String,
+    required: true,
+    minLength: 8,
+    trim: true,
+  },
   //1 user can have many books
   books: [
     {

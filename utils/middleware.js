@@ -1,5 +1,8 @@
-//morgan, unknownEndpoint, errorHandler
+//morgan, unknownEndpoint
 const logger = require("../utils/logger");
+const jwt = require("jsonwebtoken");
+const getTokenFrom = require("../utils/auth_helper.js");
+const BooKApi = require("../models/books.js");
 
 const requestLogger = (req, res, next) => {
   if (req.method === "GET" || req.method === "DELETE") {
@@ -21,24 +24,36 @@ const unknownEndPoint = (req, res) => {
   res.status(404).json({ error: "unknown endpoint" });
 };
 
-//Main error handler for routes
-const errorHandler = (error, req, res, next) => {
-  console.error("Error", error.message);
-  if (error.name === "CastError") {
-    return res.status(400).json({ error: "malformatted id" });
-  } else if (error.name === "ValidationError") {
-    //i can return the error.message here becuase it is user input
-    return res.status(400).json({ error: error.message });
-  } else if (
-    error.name === "MongoServerError" &&
-    error.message.includes("E11000 duplicate key error")
-  ) {
-    return res.status(400).json({ error: "expected `username` to be unique" });
-  } else if (error.name === "JsonWebTokenError") {
+/*
+check if they is a valid token object coming in
+the token object looks like this
+{
+  username: 'david_dev',
+  id: '6adb4f25a1353fba451ce911',
+  iat: 1797583120
+}
+*/
+const validToken = (req, res, next) => {
+  const decodeToken = jwt.verify(getTokenFrom(req), process.env.SECRET);
+  if (!decodeToken || typeof decodeToken === "string" || !decodeToken.id) {
     return res.status(401).json({ error: "token invalid" });
-  } else {
-    return res.status(500).json({ error: "internal server error" });
+  }
+  req.user = decodeToken;
+  next();
+};
+
+//used async becuase i am waiting for the  book from the database that's why
+const validBookCheck = async (req, res, next) => {
+  try {
+    const book = await BooKApi.findById(req.params.id);
+    if (!book) {
+      return res.status(404).json({ error: "Book not found" });
+    }
+    req.book = book;
+    next();
+  } catch (error) {
+    next(error);
   }
 };
 
-module.exports = { unknownEndPoint, errorHandler, requestLogger };
+module.exports = { unknownEndPoint, requestLogger, validToken, validBookCheck };

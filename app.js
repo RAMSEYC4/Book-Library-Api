@@ -6,6 +6,7 @@ const booksRouter = require("./controllers/books.js");
 const userRouter = require("./controllers/user.js");
 const loginRouter = require("./controllers/login.js");
 const middleware = require("./utils/middleware.js");
+const errorHandler = require("./utils/errorHandler.js");
 
 const app = express();
 
@@ -27,6 +28,6 @@ app.use("/users", userRouter);
 app.use("/login", loginRouter);
 
 app.use(middleware.unknownEndPoint);
-app.use(middleware.errorHandler);
+app.use(errorHandler.errorHandler);
 
 module.exports = app;
