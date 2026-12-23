@@ -1,7 +1,9 @@
 // centralize your logging so you can control it from one file
 
 const info = (...params) => {
-  console.log(...params);
+  if (process.env.NODE_ENV !== "test") {
+    console.log(...params);
+  }
 };
 
 const error = (...error) => {

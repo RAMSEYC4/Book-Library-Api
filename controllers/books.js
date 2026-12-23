@@ -2,7 +2,12 @@ const booksRouter = require("express").Router();
 const BooKApi = require("../models/books.js");
 const User = require("../models/user.js");
 const jwt = require("jsonwebtoken");
+//This line affects the tests
 const getTokenFrom = require("../utils/auth_helper.js");
+const { validToken, validBookCheck } = require("../utils/middleware.js");
+
+
+// const getTokenFrom = require("../utils/auth_helper.js");
 
 //1 GET all books
 booksRouter.get("/", async (req, res, next) => {
@@ -38,7 +43,8 @@ booksRouter.post("/", async (req, res, next) => {
   try {
     const body = req.body;
     const decodeToken = jwt.verify(getTokenFrom(req), process.env.SECRET);
-    if (!decodeToken.id) {
+    //this line 41
+    if (!decodeToken || typeof decodeToken === "string" || !decodeToken.id) {
       return res.status(401).json({ error: "token invalid" });
     }
     const user = await User.findById(decodeToken.id);
@@ -67,7 +73,7 @@ booksRouter.post("/", async (req, res, next) => {
 booksRouter.put("/:id", async (req, res, next) => {
   try {
     const decodeToken = jwt.verify(getTokenFrom(req), process.env.SECRET);
-    if (!decodeToken.id) {
+    if (!decodeToken || typeof decodeToken === "string" || !decodeToken.id) {
       return res.status(401).json({ error: "token invalid" });
     }
     const user = await User.findById(decodeToken.id);
@@ -109,9 +115,10 @@ booksRouter.patch("/:id", async (req, res, next) => {
   try {
     const body = req.body;
     const decodeToken = jwt.verify(getTokenFrom(req), process.env.SECRET);
-    if (!decodeToken) {
+    if (!decodeToken || typeof decodeToken === "string" || !decodeToken.id) {
       return res.status(401).json({ error: "token invalid" });
     }
+
     const user = await User.findById(decodeToken.id);
     if (!user) {
       return res.status(401).json({ error: "userId missing or not valid" });
@@ -139,24 +146,16 @@ booksRouter.patch("/:id", async (req, res, next) => {
 });
 
 //6 DELETE a book
-booksRouter.delete("/:id", async (req, res, next) => {
+booksRouter.delete("/:id", validToken, validBookCheck, async (req, res, next) => {
   try {
-    const decodeToken = jwt.verify(getTokenFrom(req), process.env.SECRET);
-    if (!decodeToken) {
-      return res.status(401).json({ error: "token invalid" });
-    }
-    const user = await User.findById(decodeToken.id);
+    const user = await User.findById(req.user.id);
     if (!user) {
       return res.status(401).json({ error: "userId missing or not valid" });
     }
-    const book = await BooKApi.findById(req.params.id);
-    if (!book) {
-      return res.status(404).json({ error: "Book not found" });
-    }
-    if (book.user.toString() !== decodeToken.id) {
+    if (req.book.user.toString() !== req.user.id) {
       return res.status(403).json({ error: "you are not the owner" });
     }
-    await book.deleteOne();
+    await req.book.deleteOne();
     res.status(204).end();
   } catch (error) {
     next(error);
